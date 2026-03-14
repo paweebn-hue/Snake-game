@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Snake Game</title>
+
+<style>
+
+body{
+text-align:center;
+font-family:Arial;
+background:#222;
+color:white;
+}
+
+canvas{
+background:black;
+border:3px solid white;
+}
+
+button{
+width:70px;
+height:70px;
+font-size:25px;
+margin:5px;
+}
+
+#score{
+font-size:20px;
+margin:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Snake Game 🐍</h2>
+
+<div id="score">Score: 0</div>
+
+<canvas id="game" width="400" height="400"></canvas>
+
+<br><br>
+
+<div>
+<button onclick="up()">⬆️</button>
+</div>
+
+<div>
+<button onclick="left()">⬅️</button>
+<button onclick="down()">⬇️</button>
+<button onclick="right()">➡️</button>
+</div>
+
+<br>
+
+<button onclick="restart()">Restart</button>
+
+<script>
+
+let canvas = document.getElementById("game")
+let ctx = canvas.getContext("2d")
+
+let snake = [{x:200,y:200}]
+let food = randomFood()
+
+let dx = 20
+let dy = 0
+let score = 0
+let speed = 120
+let gameLoop
+
+function randomFood(){
+return{
+x:Math.floor(Math.random()*20)*20,
+y:Math.floor(Math.random()*20)*20
+}
+}
+
+function up(){
+if(dy==0){dx=0;dy=-20}
+}
+
+function down(){
+if(dy==0){dx=0;dy=20}
+}
+
+function left(){
+if(dx==0){dx=-20;dy=0}
+}
+
+function right(){
+if(dx==0){dx=20;dy=0}
+}
+
+function restart(){
+location.reload()
+}
+
+function draw(){
+
+let head={
+x:snake[0].x+dx,
+y:snake[0].y+dy
+}
+
+if(head.x<0 || head.x>=400 || head.y<0 || head.y>=400){
+gameOver()
+return
+}
+
+for(let i=1;i<snake.length;i++){
+if(head.x==snake[i].x && head.y==snake[i].y){
+gameOver()
+return
+}
+}
+
+snake.unshift(head)
+
+if(head.x==food.x && head.y==food.y){
+
+score++
+document.getElementById("score").innerText="Score: "+score
+
+food=randomFood()
+
+if(speed>60){
+speed-=5
+clearInterval(gameLoop)
+gameLoop=setInterval(draw,speed)
+}
+
+}else{
+snake.pop()
+}
+
+ctx.clearRect(0,0,400,400)
+
+ctx.fillStyle="red"
+ctx.fillRect(food.x,food.y,20,20)
+
+ctx.fillStyle="lime"
+snake.forEach(part=>{
+ctx.fillRect(part.x,part.y,20,20)
+})
+
+}
+
+function gameOver(){
+clearInterval(gameLoop)
+alert("Game Over | Score: "+score)
+}
+
+gameLoop=setInterval(draw,speed)
+
+</script>
+
+</body>
+</html>
